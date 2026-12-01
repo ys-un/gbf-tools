@@ -158,7 +158,7 @@
         const isToday=current.getFullYear()===year&&current.getMonth()+1===month&&current.getDate()===i+1;
         return `<i${isToday?' class="is_today"':''}></i>`;
       }).join("");
-      return `<div class="schedule_row${active}"><div class="schedule_row_title"><span class="schedule_category _${event.category}">${categoryLabel[event.category]}</span><strong>${title}</strong></div><div class="schedule_row_track">${cells}<div class="schedule_bar _${event.category}" style="left:${left}%;width:${width}%" title="${title}｜${rangeText(event)}"><span>${title}</span></div></div></div>`;
+      return `<div class="schedule_row${active}"><div class="schedule_row_title"><span class="schedule_category _${event.category}">${categoryLabel[event.category]}</span><strong title="${title}">${title}</strong></div><div class="schedule_row_track">${cells}<div class="schedule_bar _${event.category}" style="left:${left}%;width:${width}%" title="${title}｜${escapeHtml(rangeText(event))}"><span>${title}</span></div></div></div>`;
     }).join("");
 
     const timeline=document.getElementById("scheduleTimeline");
