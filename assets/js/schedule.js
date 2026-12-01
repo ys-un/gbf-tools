@@ -128,6 +128,7 @@
 
   function renderMonth(){
     if(!state.data) return;
+    hideTooltip();
 
     const year=state.currentDate.getFullYear();
     const month=state.currentDate.getMonth()+1;
@@ -158,7 +159,7 @@
         const isToday=current.getFullYear()===year&&current.getMonth()+1===month&&current.getDate()===i+1;
         return `<i${isToday?' class="is_today"':''}></i>`;
       }).join("");
-      return `<div class="schedule_row${active}"><div class="schedule_row_title"><span class="schedule_category _${event.category}">${categoryLabel[event.category]}</span><strong title="${title}">${title}</strong></div><div class="schedule_row_track">${cells}<div class="schedule_bar _${event.category}" style="left:${left}%;width:${width}%" title="${title}｜${escapeHtml(rangeText(event))}"><span>${title}</span></div></div></div>`;
+      return `<div class="schedule_row${active}"><div class="schedule_row_title"><span class="schedule_category _${event.category}">${categoryLabel[event.category]}</span><strong data-schedule-tooltip="${title}" tabindex="0">${title}</strong></div><div class="schedule_row_track">${cells}<div class="schedule_bar _${event.category}" style="left:${left}%;width:${width}%" data-schedule-tooltip="${title}" data-schedule-range="${escapeHtml(rangeText(event))}" tabindex="0"><span>${title}</span></div></div></div>`;
     }).join("");
 
     const timeline=document.getElementById("scheduleTimeline");
@@ -196,6 +197,58 @@
       document.getElementById("scheduleTimeline").innerHTML='<p class="schedule_empty">スケジュールデータの読み込みに失敗しました。</p>';
     }
   }
+
+  const tooltip = document.createElement("div");
+  tooltip.className = "schedule_tooltip";
+  tooltip.hidden = true;
+  tooltip.setAttribute("aria-hidden", "true");
+  document.body.appendChild(tooltip);
+  const hoverMedia = matchMedia("(hover: hover) and (pointer: fine)");
+  let tooltipTimer, tooltipTarget;
+  function hideTooltip(){
+    clearTimeout(tooltipTimer);
+    tooltipTarget = null;
+    tooltip.hidden = true;
+  }
+  function showTooltip(target){
+    hideTooltip();
+    if(!hoverMedia.matches) return;
+    tooltipTarget = target;
+    tooltipTimer = setTimeout(()=>{
+      if(tooltipTarget !== target || !target.isConnected) return;
+      const name = document.createElement("strong");
+      name.textContent = target.dataset.scheduleTooltip;
+      tooltip.replaceChildren(name);
+      if(target.dataset.scheduleRange){
+        const range = document.createElement("span");
+        range.textContent = target.dataset.scheduleRange;
+        tooltip.appendChild(range);
+      }
+      tooltip.hidden = false;
+      const rect = target.getBoundingClientRect();
+      const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
+      const left = Math.max(8, Math.min(rect.left, innerWidth - width - 8));
+      const top = rect.top >= height + 16 ? rect.top - height - 8 : Math.min(rect.bottom + 8, innerHeight - height - 8);
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${Math.max(8, top)}px`;
+    },100);
+  }
+  const tooltipTimeline = document.getElementById("scheduleTimeline");
+  tooltipTimeline.addEventListener("pointerover", e=>{
+    const target = e.target.closest("[data-schedule-tooltip]");
+    if(target && !target.contains(e.relatedTarget)) showTooltip(target);
+  });
+  tooltipTimeline.addEventListener("pointerout", e=>{
+    if(tooltipTarget && !tooltipTarget.contains(e.relatedTarget)) hideTooltip();
+  });
+  tooltipTimeline.addEventListener("focusin", e=>{
+    const target = e.target.closest("[data-schedule-tooltip]");
+    if(target) showTooltip(target);
+  });
+  tooltipTimeline.addEventListener("focusout", hideTooltip);
+  window.addEventListener("scroll", hideTooltip, true);
+  window.addEventListener("resize", hideTooltip);
+  document.addEventListener("keydown", e=>{if(e.key === "Escape") hideTooltip();});
 
   document.getElementById("prevMonth").addEventListener("click",()=>moveMonth(-1));
   document.getElementById("nextMonth").addEventListener("click",()=>moveMonth(1));
