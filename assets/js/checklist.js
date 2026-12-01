@@ -9,6 +9,8 @@
     { id:'daily_matome_pro', type:'daily', title:'まとめてPro', group:'スキップ系', recommended:true, note:'解放済みProを選択して一括消化' },
     { id:'daily_event_mission', type:'daily', title:'イベントミッション消化', group:'イベント', recommended:true, eventWhen:{ categories:['event','collab','battle'] } },
     { id:'daily_autumn_free_draw', type:'daily', title:'無料ガチャ（オータムキャンペーン）', group:'イベント', recommended:true, eventWhen:{ titles:['グラブルオータムキャンペーン'] } },
+    { id:'daily_winter_free_draw', type:'daily', title:'無料ガチャ（ウィンターキャンペーン）', group:'イベント', recommended:true, eventWhen:{ titles:['グラブルウィンターキャンペーン'] } },
+    { id:'daily_year_end_offering', type:'daily', title:'奉納三昧ノ日供祭（1日1回）', group:'イベント', recommended:true, eventWhen:{ titles:['年年歳歳 十二神将奉納大祭'] } },
     { id:'daily_casino_pickup', type:'daily', title:'カジノメダル拾い', group:'その他', recommended:true },
     { id:'daily_skyleap_login', type:'daily', title:'SkyLeapログイン', group:'その他', recommended:false },
     { id:'daily_tsuyobaha', type:'daily', title:'つよバハ', group:'ヒヒ掘り', priority:'優先', recommended:false },
@@ -62,7 +64,8 @@
       periodKeys:currentPeriodKeys(),
       sandboxMonthlyDefaultApplied:true,
       matomeProDefaultApplied:true,
-      autumnFreeDrawDefaultApplied:true
+      autumnFreeDrawDefaultApplied:true,
+      winterTasksDefaultApplied:true
     };
   }
 
@@ -105,6 +108,10 @@
       selected.push('daily_autumn_free_draw');
     }
 
+    if(data.initialized && !data.winterTasksDefaultApplied){
+      selected.push('daily_winter_free_draw', 'daily_year_end_offering');
+    }
+
     return {
       initialized:Boolean(data.initialized),
       dismissed:Boolean(data.dismissed),
@@ -113,7 +120,8 @@
       periodKeys:data.periodKeys && typeof data.periodKeys === 'object' ? data.periodKeys : currentPeriodKeys(),
       sandboxMonthlyDefaultApplied:true,
       matomeProDefaultApplied:true,
-      autumnFreeDrawDefaultApplied:true
+      autumnFreeDrawDefaultApplied:true,
+      winterTasksDefaultApplied:true
     };
   }
 
@@ -160,6 +168,10 @@
     if(!item.eventWhen) return true;
     if(!scheduleLoaded) return false;
     const current = activeEvents();
+    if(item.eventWhen.titles){
+      const pendingTitles = ['グラブルウィンターキャンペーン', '年年歳歳 十二神将奉納大祭'];
+      current.push(...scheduleEvents.filter(event => event.milestone && pendingTitles.includes(event.title) && new Date(event.start) <= new Date()));
+    }
     return current.some(event => {
       const categoryMatch = !item.eventWhen.categories || item.eventWhen.categories.includes(event.category);
       const titleMatch = !item.eventWhen.titles || item.eventWhen.titles.some(keyword => event.title?.includes(keyword));
