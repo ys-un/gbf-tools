@@ -157,7 +157,7 @@
 
   function activeEvents(now = new Date()){
     return scheduleEvents.filter(event => {
-      if(event.milestone) return false;
+      if(event.status || event.milestone) return false;
       const start = new Date(event.start);
       const end = new Date(event.end);
       return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && start <= now && now <= end;
@@ -170,7 +170,7 @@
     const current = activeEvents();
     if(item.eventWhen.titles){
       const pendingTitles = ['グラブルウィンターキャンペーン', '年年歳歳 十二神将奉納大祭'];
-      current.push(...scheduleEvents.filter(event => event.milestone && pendingTitles.includes(event.title) && new Date(event.start) <= new Date()));
+      current.push(...scheduleEvents.filter(event => !event.status && event.milestone && pendingTitles.includes(event.title) && new Date(event.start) <= new Date()));
     }
     return current.some(event => {
       const categoryMatch = !item.eventWhen.categories || item.eventWhen.categories.includes(event.category);

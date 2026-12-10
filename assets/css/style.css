@@ -2252,3 +2252,5 @@ input:not([type="checkbox"]):not([type="radio"]):focus{
 .schedule_tooltip[hidden]{display:none;}
 .schedule_tooltip strong{display:block;font-size:14px;font-weight:700;}
 .schedule_tooltip span{display:block;margin-top:5px;color:#cbd5e1;font-size:12px;}
+
+.maintenance_notice{margin:0 0 20px;padding:20px;border:1px solid #d97706;background:#292319;color:#fef3c7;border-radius:12px;line-height:1.7}.maintenance_notice[hidden]{display:none}.maintenance_notice h2{font-size:1.35rem;margin:5px 0}.maintenance_notice p{margin:6px 0}.maintenance_notice small{color:#e7c88c}.schedule_row.is_unconfirmed .schedule_bar{background:#64748b}.schedule_row.is_unconfirmed .schedule_row_title strong{color:#cbd5e1}

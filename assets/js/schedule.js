@@ -51,6 +51,8 @@
   }
 
   function rangeText(event){
+    if(event.title === "緊急メンテナンス") return "12/7 13:20頃 ～ 12/21 再開予定（時刻未定）";
+    if(event.status) return `旧日程：${event.dateLabel || fmtDate(event.start)}${event.milestone ? "" : " ～ " + fmtDate(event.end)} ／ ${event.status}`;
     if(event.milestone) return `${eventDateText(event, true)}${event.approximate ? ' 予定' : ' 開始予定'}`;
     if(isSingleDay(event)) return eventDateText(event, true);
     return `${fmtDate(event.start, true)} ～ ${fmtDate(event.end, true)}`;
@@ -76,8 +78,8 @@
   function renderStatus(events){
     const visibleEvents = filteredEvents(events);
     const current=now();
-    const active=visibleEvents.filter(event=>!event.milestone && parse(event.start)<=current && parse(event.end)>=current).sort((a,b)=>parse(a.end)-parse(b.end));
-    const upcoming=visibleEvents.filter(event=>parse(event.start)>current).sort((a,b)=>parse(a.start)-parse(b.start));
+    const active=visibleEvents.filter(event=>!event.status && !event.milestone && parse(event.start)<=current && parse(event.end)>=current).sort((a,b)=>parse(a.end)-parse(b.end));
+    const upcoming=visibleEvents.filter(event=>!event.status && parse(event.start)>current).sort((a,b)=>parse(a.start)-parse(b.start));
     const currentBox=document.getElementById("currentEvents");
     const nextBox=document.getElementById("nextEvent");
 
@@ -153,13 +155,13 @@
       const end=clampDay(event.end,year,month,days);
       const left=((start-1)/days)*100;
       const width=(Math.max(1,end-start+1)/days)*100;
-      const active=!event.milestone && parse(event.start)<=current && parse(event.end)>=current ? " is_active" : "";
-      const title=escapeHtml(event.title);
+      const active=!event.status && !event.milestone && parse(event.start)<=current && parse(event.end)>=current ? " is_active" : "";
+      const title=escapeHtml(event.title + (event.status ? `【${event.status}】` : ""));
       const cells=Array.from({length:days},(_,i)=>{
         const isToday=current.getFullYear()===year&&current.getMonth()+1===month&&current.getDate()===i+1;
         return `<i${isToday?' class="is_today"':''}></i>`;
       }).join("");
-      return `<div class="schedule_row${active}"><div class="schedule_row_title"><span class="schedule_category _${event.category}">${categoryLabel[event.category]}</span><strong data-schedule-tooltip="${title}" tabindex="0">${title}</strong></div><div class="schedule_row_track">${cells}<div class="schedule_bar _${event.category}" style="left:${left}%;width:${width}%" data-schedule-tooltip="${title}" data-schedule-range="${escapeHtml(rangeText(event))}" tabindex="0"><span>${title}</span></div></div></div>`;
+      return `<div class="schedule_row${active}${event.status ? " is_unconfirmed" : ""}"><div class="schedule_row_title"><span class="schedule_category _${event.category}">${categoryLabel[event.category]}</span><strong data-schedule-tooltip="${title}" tabindex="0">${title}</strong></div><div class="schedule_row_track">${cells}<div class="schedule_bar _${event.category}" style="left:${left}%;width:${width}%" data-schedule-tooltip="${title}" data-schedule-range="${escapeHtml(rangeText(event))}" tabindex="0"><span>${title}</span></div></div></div>`;
     }).join("");
 
     const timeline=document.getElementById("scheduleTimeline");
@@ -186,6 +188,12 @@
       const response=await fetch(DATA_URL,{cache:"no-store"});
       if(!response.ok) throw new Error(`HTTP ${response.status}`);
       state.data=await response.json();
+      const maintenance = state.data.maintenance;
+      if(maintenance?.active){
+        const notice = document.getElementById("maintenanceNotice");
+        notice.hidden = false;
+        notice.innerHTML = '<strong>緊急メンテナンス実施中</strong><h2>12月21日 サービス再開予定</h2><p>12/7 13:20頃よりAWSへの移行作業中。再開時刻は未定です。旧スケジュールは変更される可能性があります。</p><p>再開後 ～ 2/1 4:59：マルチバトル挑戦回数補填予定（Pro対象外＋2回／Pro対象3倍）。</p><p>グラブルフェス2026（12/26・27）は予定どおり開催。緊急特番は12月中旬予定。</p><small>12/10 15:07 公式発表に基づく情報</small>';
+      }
       if(!Array.isArray(state.data.events)) state.data.events=[];
       state.currentDate=new Date(now().getFullYear(), now().getMonth(), 1);
       document.getElementById("scheduleUpdated").textContent=`データ更新：${fmtDate(state.data.updatedAt,true)}`;

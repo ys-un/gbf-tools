@@ -11,6 +11,8 @@
   }
 
   function rangeText(event){
+    if(event.title === "緊急メンテナンス") return "12/7 13:20頃 ～ 12/21 再開予定（時刻未定）";
+    if(event.status) return `旧日程：${event.dateLabel || fmtDate(event.start)}${event.milestone ? "" : " ～ " + fmtDate(event.end)} ／ ${event.status}`;
     if(event.milestone) return `${event.dateLabel || fmtDate(event.start)}${event.approximate ? ' 予定' : ' 開始予定'}`;
     return `${fmtDate(event.start)} ～ ${fmtDate(event.end)}`;
   }
@@ -45,8 +47,8 @@
     const nextBox = document.getElementById("homeNextEvent");
     const events = (scheduleData.events || []).slice().sort((a,b) => parse(a.start) - parse(b.start));
     const now = new Date();
-    const active = events.filter(event => !event.milestone && parse(event.start) <= now && parse(event.end) >= now).sort((a,b) => parse(a.end) - parse(b.end));
-    const next = events.find(event => parse(event.start) > now);
+    const active = events.filter(event => !event.status && !event.milestone && parse(event.start) <= now && parse(event.end) >= now).sort((a,b) => parse(a.end) - parse(b.end));
+    const next = events.find(event => !event.status && parse(event.start) > now);
 
     currentBox.innerHTML = active.length ? active.slice(0,2).map(event => {
       const remaining = remainingInfo(event.end, "残り");
@@ -79,6 +81,12 @@
       const response = await fetch(DATA_URL, {cache:"no-store"});
       if(!response.ok) throw new Error(`HTTP ${response.status}`);
       scheduleData = await response.json();
+      const maintenance = scheduleData.maintenance;
+      if(maintenance?.active){
+        const notice = document.getElementById("maintenanceNotice");
+        notice.hidden = false;
+        notice.innerHTML = '<strong>緊急メンテナンス実施中</strong><h2>12月21日 サービス再開予定</h2><p>12/7 13:20頃よりAWSへの移行作業中。再開時刻は未定です。旧スケジュールは変更される可能性があります。</p><p>再開後 ～ 2/1 4:59：マルチバトル挑戦回数補填予定（Pro対象外＋2回／Pro対象3倍）。</p><p>グラブルフェス2026（12/26・27）は予定どおり開催。緊急特番は12月中旬予定。</p><small>12/10 15:07 公式発表に基づく情報</small>';
+      }
       render();
       updated.textContent = `更新：${fmtDate(scheduleData.updatedAt)}`;
       setInterval(render, 60000);
