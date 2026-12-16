@@ -51,6 +51,7 @@
   }
 
   function rangeText(event){
+    if(event.rangeLabel) return event.rangeLabel;
     if(event.title === "緊急メンテナンス") return "12/7 13:20頃 ～ 12/21 再開予定（時刻未定）";
     if(event.status) return `旧日程：${event.dateLabel || fmtDate(event.start)}${event.milestone ? "" : " ～ " + fmtDate(event.end)} ／ ${event.status}`;
     if(event.milestone) return `${eventDateText(event, true)}${event.approximate ? ' 予定' : ' 開始予定'}`;
@@ -192,7 +193,7 @@
       if(maintenance?.active){
         const notice = document.getElementById("maintenanceNotice");
         notice.hidden = false;
-        notice.innerHTML = '<strong>緊急メンテナンス実施中</strong><h2>12月21日 サービス再開予定</h2><p>12/7 13:20頃よりAWSへの移行作業中。再開時刻は未定です。旧スケジュールは変更される可能性があります。</p><p>再開後 ～ 2/1 4:59：マルチバトル挑戦回数補填予定（Pro対象外＋2回／Pro対象3倍）。</p><p>グラブルフェス2026（12/26・27）は予定どおり開催。緊急特番は12月中旬予定。</p><small>12/10 15:07 公式発表に基づく情報</small>';
+        notice.innerHTML = '<strong>緊急メンテナンス実施中</strong><h2>12月21日 サービス再開予定</h2><p>12/7 13:20頃よりAWSへの移行作業中。再開時刻は未定です。旧スケジュールは変更される可能性があります。</p><p>再開後 ～ 2/1 4:59：マルチバトル挑戦回数補填予定（Pro対象外＋2回／Pro対象3倍）。</p><p>グラブルフェス2026（12/26・27）は予定どおり開催。12/15緊急生放送で再開後のイベント日程が発表されました。</p><small>12/10公式発表・12/15緊急生放送に基づく情報</small>';
       }
       if(!Array.isArray(state.data.events)) state.data.events=[];
       state.currentDate=new Date(now().getFullYear(), now().getMonth(), 1);
